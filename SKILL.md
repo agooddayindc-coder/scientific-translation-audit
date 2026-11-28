@@ -24,13 +24,15 @@ When provided, read `/input/case.json`, the actual `task.md`, `environment/resou
 These helpers are included in this Skill; they do not depend on another submitted Skill. For a PDF, `extract_pdf.py` needs Python 3 and `pdfplumber` (locally tested 0.11.9); use available platform tools when it is absent. For text, the map builder needs only the Python standard library.
 
 ```bash
-python scripts/extract_pdf.py INPUT.pdf work/pdf --pages 1-3
-python scripts/build_source_map.py work/pdf/layout.json --type layout --out work/source_map.json
+python3 scripts/extract_pdf.py INPUT.pdf work/pdf --pages 1-3
+python3 scripts/build_source_map.py work/pdf/layout.json --type layout --out work/source_map.json
 # For a UTF-8 text input instead:
-python scripts/build_source_map.py INPUT.txt --type text --out work/source_map.json
-python scripts/prepare_translation.py work/source_map.json --out work/aligned.json
-python scripts/audit.py work/aligned.json --source-map work/source_map.json --out work/audit.json
+python3 scripts/build_source_map.py INPUT.txt --type text --out work/source_map.json
+python3 scripts/prepare_translation.py work/source_map.json --out work/aligned.json
+python3 scripts/audit.py work/aligned.json --source-map work/source_map.json --out work/audit.json
 ```
+
+These commands use `python3`. Confirm the interpreter first with `command -v python3 || command -v python`, and use whichever name the environment actually provides; if neither exists, report the missing runtime instead of retrying or installing silently. All scripts need only the Python 3 standard library, except `extract_pdf.py`, which also needs `pdfplumber`.
 
 Omit `--pages` when the task requests the whole PDF; page indices are PDF pages, not assumed printed numbers. For a limited section, build the map for the actual requested input/scope, not unrelated material. The source map groups extracted lines as candidate blocks, preserving page/box/line IDs, caption and table candidates, and pages needing review. Verify boundaries, order, tables and OCR against the original. It does not detect text that extraction itself missed.
 
@@ -38,7 +40,7 @@ Fill each segment's `target` and maintain `glossary` in `aligned.json` as transl
 
 ## Deterministic audit interface
 
-The audit requires only the Python standard library. Run `python scripts/audit.py aligned.json --source-map source_map.json --out audit.json` from this Skill directory; in the platform this is `/skills/weekly-skill`. A source map is optional for older inputs, but supplying it checks segment coverage and original text independently of the work file. Input UTF-8 JSON shape:
+The audit requires only the Python standard library. Run `python3 scripts/audit.py aligned.json --source-map source_map.json --out audit.json` from this Skill directory; in the platform this is `/skills/weekly-skill`. If only `python` is available, use `command -v python3 || command -v python` to pick the existing name. A source map is optional for older inputs, but supplying it checks segment coverage and original text independently of the work file. Input UTF-8 JSON shape:
 
 ```json
 {"expected_ids":["p1-s1"],"segments":[{"id":"p1-s1","source":"The level was 5 mg [2].","target":"水平为5 mg [2]。","locator":{"page":1}}],"glossary":[{"id":"level","source_variants":["level"],"target_accepted":["水平"]}]}
