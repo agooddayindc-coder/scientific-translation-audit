@@ -6,26 +6,26 @@
 
 将本目录作为 Skill 加载，向 Agent 提供论文或 UTF-8 文本、目标语言和需要翻译的范围。已有的术语表和译名要求可以一起提供。入口和完整流程见 [SKILL.md](SKILL.md)。
 
-清单、续译和核查脚本使用 Python 3 标准库。解析 PDF 时，`scripts/extract_pdf.py` 需要 `pdfplumber`，本地测试使用 0.11.9。
+清单、续译和核查脚本使用 Python 3 标准库，命令统一写作 `python3`；若环境只提供 `python`，先用 `command -v python3 || command -v python` 确认实际名称再替换。解析 PDF 时，`scripts/extract_pdf.py` 需要 `pdfplumber`，本地测试使用 0.11.9。
 
 以 PDF 第 1–3 页为例，可先建立来源清单和逐段工作文件：
 
 ```bash
-python scripts/extract_pdf.py INPUT.pdf work/pdf --pages 1-3
-python scripts/build_source_map.py work/pdf/layout.json --type layout --out work/source_map.json
-python scripts/prepare_translation.py work/source_map.json --out work/aligned.json
+python3 scripts/extract_pdf.py INPUT.pdf work/pdf --pages 1-3
+python3 scripts/build_source_map.py work/pdf/layout.json --type layout --out work/source_map.json
+python3 scripts/prepare_translation.py work/source_map.json --out work/aligned.json
 ```
 
 对于 UTF-8 文本，将第一、二条命令替换为：
 
 ```bash
-python scripts/build_source_map.py INPUT.txt --type text --out work/source_map.json
+python3 scripts/build_source_map.py INPUT.txt --type text --out work/source_map.json
 ```
 
 Agent 完成各段译文并维护术语表后，可以对照来源清单运行检查：
 
 ```bash
-python scripts/audit.py work/aligned.json --source-map work/source_map.json --out work/audit.json
+python3 scripts/audit.py work/aligned.json --source-map work/source_map.json --out work/audit.json
 ```
 
 如来源清单更新，可对工作文件使用 `--resume` 续译。原文或段落标识发生变化时，旧译文会保留在待核对列表中。
